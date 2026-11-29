@@ -6,6 +6,24 @@
 
 **Souvislosti témat, stránek a entit.** Stránky, témata nebo značky bereš jako body a odkazy či zmínky jako spojnice. Ukáže, co je v síti důležité a kde chybí propojení, třeba v interním prolinkování.
 
+## Do hloubky
+
+**Jak to funguje uvnitř.** Síť tvoří body (stránky, témata, značky) a spojnice (odkazy, společné zmínky). Spojnice může mít směr (odkaz z A na B) a váhu (kolikrát). Program z toho spočítá důležitost každého bodu: počet spojnic dovnitř a ven, PageRank (důležitý je ten, na koho odkazují důležití) a mezilehlost (jak často bod leží na nejkratší cestě mezi jinými, tedy jestli je mostem mezi sekcemi).
+
+**Interní PageRank.** Představ si návštěvníka, který náhodně kliká po interních odkazech a občas skočí na náhodnou stránku. Interní PageRank stránky je podíl času, který na ní stráví. Každá stránka dělí svou váhu mezi všechny odkazy, které z ní vedou, takže odkaz ze stránky s 300 odkazy předá méně než odkaz ze stránky s deseti.
+
+**Skupiny a díry.** Algoritmy na hledání komunit (třeba Louvain) najdou skupiny bodů propojených hlavně mezi sebou, typicky tematické klastry. Osiřelá stránka nemá žádný příchozí odkaz. Hloubka říká, kolik kliknutí je stránka od domovské.
+
+**Jak číst výsledek.** Postav vedle sebe důležitost v síti a obchodní hodnotu (prokliky, tržby). Příležitost je tam, kde se rozcházejí. Úpravy porovnej přepočtem sítě dřív, než na webu něco změníš.
+
+**Předpoklady.** Interní PageRank je model, ne číslo, které počítá Google; skutečné váhy odkazů (menu, patička, text) Google nezveřejňuje. Crawl musí vidět všechny odkazy, i ty vložené JavaScriptem. Odkazy v menu a patičce, které jsou na každé stránce, výsledek silně ovlivní.
+
+**Varianty.** Síť dotazů, které sdílejí stejné URL ve výsledcích Googlu (shlukování podle SERPu). Síť zmínek značky nebo entit. Síť webů, které odkazují na konkurenci.
+
+**Nástroje.** Screaming Frog (metrika Link Score a export všech interních odkazů), Sitebulb, Ahrefs Site Audit (příležitosti pro interní odkazy), Python `networkx` (PageRank, mezilehlost, komunity), Gephi na kreslení velkých sítí.
+
+*Teorie grafů začala úlohou o sedmi mostech v Královci, kterou v roce 1736 vyřešil Leonhard Euler.*
+
 ## Kdy použít
 
 - U interního prolinkování webu: které stránky jsou důležité a které odříznuté.
@@ -28,9 +46,62 @@
 
 ## Příklad z marketingu
 
-Crawl ukáže, že nejdůležitější obchodní stránky dostávají méně interních odkazů než staré novinky. Přidáním odkazů z navštěvovaných článků se jejich váha ve webu zvedne.
+**Situace.** Srovnávač půjček má 12 obchodních stránek se srovnáním. Čtyři jsou v menu, osm mimo menu a ty se v Googlu drží na 2. stránce. Chceš vědět, jestli za to může prolinkování a co s tím.
+
+**Vstupy.**
+
+| Krok | Hodnota | Odkud |
+|---|---|---|
+| Stránky webu | 455 URL | crawl ve Screaming Frogu |
+| Interní odkazy | 8 974 různých dvojic stránek (odkud, kam) | export všech interních odkazů |
+| Obchodní stránky | 12 (4 v menu, 8 mimo menu) | struktura webu |
+| Výdělek stránek | prokliky k poskytovatelům podle stránky | GA4, poslední tři měsíce |
+
+**Výpočet.** Program spočítá interní PageRank všech 455 stránek, sečte ho po skupinách a přepočítá síť pro čtyři varianty úprav, aniž by se na webu cokoli změnilo.
+
+**Výsledek.**
+
+| Skupina stránek | Stránek | Podíl na váze webu |
+|---|---|---|
+| Novinky | 300 | 22,3 % |
+| Obchodní stránky v menu | 4 | 21,2 % |
+| Patička (O nás, Kontakt, Podmínky, Cookies) | 4 | 20,6 % |
+| Výpisy a štítky | 58 | 15,1 % |
+| Návody | 80 | 10,9 % |
+| Domovská stránka | 1 | 5,4 % |
+| Obchodní stránky mimo menu | 8 | 4,5 % |
+
+Čtyři stránky z patičky mají dohromady skoro stejnou váhu jako čtyři obchodní stránky v menu, protože na ně odkazuje každá stránka webu. Osm obchodních stránek mimo menu je na 12. až 39. místě z 455 a každá má menší váhu než stránka Cookies. Nejslabší z nich má jediný interní odkaz, a podle GA4 je přitom třetí nejvýdělečnější.
+
+| Úprava | Váha 8 stránek mimo menu | Váha 4 obchodních stránek v menu |
+|---|---|---|
+| Dnes | 4,5 % | 21,2 % |
+| 40 odkazů z 20 nejčtenějších návodů | 4,9 % | 21,1 % |
+| Blok odkazů na domovské stránce | 5,6 % | 21,0 % |
+| Obojí | 6,1 % (12. až 19. místo) | 20,9 % |
+| Přidat všech 8 do menu | 29,9 % | 14,9 % |
+
+**Rozhodnutí.** Udělat obojí: váha osmi stránek se zvedne v průměru o 42 % a stránky v menu ztratí jen asi 1 %. Menu ne: osm stránek by si polepšilo, ale čtyři hlavní by ztratily necelou třetinu váhy. Interní PageRank je ale model. Jestli se stránky v Googlu opravdu posunou, ukáže až měření za dva až tři měsíce proti podobným stránkám, které se neměnily.
+
+**Stejně se dá počítat:**
+- SEO: síť dotazů, které ve výsledcích Googlu sdílejí stejné URL, ukáže, která témata patří na jednu stránku.
+- Sociální sítě: kdo koho sdílí a zmiňuje. Lidé, kteří spojují dvě komunity, jsou dobří partneři pro spolupráci.
+- E-shop: produkty kupované spolu (síť z košíků) ukážou, co k čemu doporučovat.
 
 *Čísla jsou vymyšlená pro ilustraci.*
+
+## Otázky do rozhovoru
+
+Skill `/metoda` se ptá v tomhle pořadí, nejvýš na tři věci najednou:
+
+1. Co jsou body a co spojnice? (stránky a interní odkazy, dotazy a společné URL ve výsledcích Googlu)
+2. Odkud máš seznam spojení a je úplný? (export z crawleru; vidí crawler i odkazy vložené JavaScriptem?)
+3. Mají všechny spojnice stejnou váhu? (odkaz z menu, z patičky, z textu článku)
+4. Které body jsou pro tebe obchodně důležité a podle čeho? (prokliky, tržby z GA4)
+5. Co chceš najít? (slabě prolinkované obchodní stránky, osiřelé stránky, témata, mosty mezi sekcemi)
+6. Co smíš změnit a co ne? (odkazy v článcích ano, šablonu menu ne)
+
+Pak AI shrne vstupy do tabulky, nechá tě je potvrdit a teprve potom počítá.
 
 ## Na co si dát pozor
 
