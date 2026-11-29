@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Example 3: where to put the next 40 hours? Three projects compared by payback, risk and value per hour.
+"""Example 3: where to put the next 40 hours? Two options compared after one and after two years.
 
-Projects: the "půjčka na auto" page (example 1), a better loan calculator, a series of financial-literacy articles.
+Option 1: a better loan calculator (15 h) + the "půjčka na auto" page from example 1 (25 h).
+Option 2: a series of financial-literacy articles (40 h), slow to start but earning the most once it runs.
 All numbers are ILLUSTRATIVE (made up for the talk, website cleverpujcky.cz). Standard library only, fixed seeds,
-the car page reuses the exact scenarios of example 1.
+the car page reuses the exact scenarios of example 1, so the numbers match the talk's slides 28 to 30.
 
 Run:  python3 porovnani.py
 Writes vysledek.html next to this script.
@@ -11,38 +12,34 @@ Writes vysledek.html next to this script.
 import html
 import math
 import random
+from itertools import accumulate
 from pathlib import Path
 
 SEED = 2026
 N = 10_000
 MONTHS = 24
+HORIZONS = (12, 24)  # compare the options after one and after two years
 RATE = 800  # Kč per hour of own work
 CAPACITY = 40  # hours available
 OUT = Path(__file__).resolve().parent / "vysledek.html"
 
 AUTO = {  # same inputs as example 1
-    "hledanost": (4000, 12000, 7000), "p_top10": 0.4, "ctr_top": (0.04, 0.20, 0.08), "ctr_out": (0.0, 0.01, 0.003),
-    "proklik": (0.15, 0.35, 0.22), "schvaleni": (0.04, 0.12, 0.06), "provize": (500, 1500, 900),
-    "hodiny": 25, "nabeh": (2, 8, 4),  # months until full effect
+    "hledanost": (4000, 10000, 7000), "p_top10": 0.4, "ctr_top": (0.04, 0.12, 0.08), "ctr_out": (0.0, 0.006, 0.003),
+    "proklik": (0.15, 0.29, 0.22), "schvaleni": (0.04, 0.08, 0.06), "provize": (600, 1200, 900),
+    "hodiny": 25, "nabeh": (2, 8, 4),  # months until full effect (lowest, highest, most likely)
 }
-PROJECTS = {
-    "kalkulacka": {"hodiny": 15, "p": 0.85, "mesicne": (1500, 4000, 2500), "start": 2},  # works from month 2
-    "gramotnost": {"hodiny": 40, "p": 0.50, "mesicne": (1000, 6000, 2500), "nabeh": (6, 12, 9)},
+PROJECTS = {  # chances from our own history of similar work
+    "kalkulacka": {"hodiny": 15, "p": 0.75, "mesicne": (1500, 4000, 2500), "start": 2},  # 3 of 4 similar changes, from month 2
+    "serie": {"hodiny": 40, "p": 0.80, "mesicne": (7000, 17000, 12000),                 # 4 of 5 similar series
+              "start": (5, 9, 7), "nabeh": 6},  # starts earning after 5-9 months, full after another 6
 }
-NAMES = {"auto": "Půjčka na auto", "kalkulacka": "Kalkulačka", "gramotnost": "Finanční gramotnost"}
-COLORS = {"auto": "#E5712C", "kalkulacka": "#5E8C2A", "gramotnost": "#4a4a48"}
+OPTIONS = {"kombinace": "Kalkulačka + auto", "serie": "Série článků"}
+COLORS = {"kombinace": "#5E8C2A", "serie": "#E5712C"}
 
 
 def tri(t):
     lo, hi, mode = t
     return random.triangular(lo, hi, mode)
-
-
-def pct(xs, p):
-    s = sorted(xs)
-    k = (len(s) - 1) * p
-    f, c = math.floor(k), math.ceil(k)
-    return s[f] + (s[c] - s[f]) * (k - f)
 
 
 def car_yearly(n, seed):
@@ -57,42 +54,30 @@ def car_yearly(n, seed):
 
 
 def monthly_runs(car_vals, seed):
-    """Monthly revenue of each project in every scenario."""
+    """Monthly revenue of both options in every scenario (same draw order as the talk's demo script)."""
     random.seed(seed)
-    runs = {"auto": [], "kalkulacka": [], "gramotnost": []}
-    months = range(1, MONTHS + 1)
+    k, s = PROJECTS["kalkulacka"], PROJECTS["serie"]
+    runs = {"kombinace": [], "serie": []}
     for i in range(N):
         full, ramp = car_vals[i] / 12, tri(AUTO["nabeh"])
-        runs["auto"].append([full * min(1, m / ramp) for m in months])
-        k = PROJECTS["kalkulacka"]
-        works, monthly = random.random() < k["p"], tri(k["mesicne"])
-        runs["kalkulacka"].append([monthly if works and m >= k["start"] else 0 for m in months])
-        f = PROJECTS["gramotnost"]
-        works, monthly, ramp = random.random() < f["p"], tri(f["mesicne"]), tri(f["nabeh"])
-        runs["gramotnost"].append([monthly * min(1, m / ramp) if works else 0 for m in months])
+        auto = [full * min(1, m / ramp) for m in range(1, MONTHS + 1)]
+        k_ok, k_month = random.random() < k["p"], tri(k["mesicne"])
+        kalk = [k_month if k_ok and m >= k["start"] else 0 for m in range(1, MONTHS + 1)]
+        s_ok, s_month, s_start = random.random() < s["p"], tri(s["mesicne"]), tri(s["start"])
+        runs["kombinace"].append([a + b for a, b in zip(auto, kalk)])
+        runs["serie"].append([s_month * min(1, max(0, m - s_start) / s["nabeh"]) if s_ok else 0 for m in range(1, MONTHS + 1)])
     return runs
 
 
-def summarize(name, runs):
-    hours = AUTO["hodiny"] if name == "auto" else PROJECTS[name]["hodiny"]
-    cost = hours * RATE
-    cum_runs, payback = [], []
-    for run in runs:
-        acc, cum, pb = -cost, [], None
-        for m, v in enumerate(run, 1):
-            acc += v
-            cum.append(acc)
-            if pb is None and acc >= 0:
-                pb = m
-        cum_runs.append(cum)
-        payback.append(pb)
-    band = [(pct([c[m] for c in cum_runs], .1), pct([c[m] for c in cum_runs], .5), pct([c[m] for c in cum_runs], .9))
-            for m in range(MONTHS)]
-    paid = sorted(p for p in payback if p is not None)
-    ev = sum(c[-1] for c in cum_runs) / N
-    return {"hodiny": hours, "naklady": cost, "nevrati_do_roka": sum(p is None or p > 12 for p in payback) / N,
-            "navratnost_median": paid[N // 2] if len(paid) > N // 2 else None, "ev_24m": ev, "ev_za_hodinu": ev / hours,
-            "band": band}
+def summarize(runs, cost):
+    """Profit after costs month by month; share paying back within a year; average profit at each horizon."""
+    profit = [[c - cost for c in accumulate(run)] for run in runs]
+    payback = [next((m for m, p in enumerate(run, 1) if p >= 0), None) for run in profit]
+    ok = sorted(p for p in payback if p is not None and p <= 12)
+    return {"profit": profit, "naklady": cost, "vrati_do_roka": len(ok) / N,
+            "navratnost_kdyz_vrati": ok[len(ok) // 2] if ok else None,
+            "prumer_po_mesicich": [sum(run[m] for run in profit) / N for m in range(MONTHS)],
+            **{f"zisk_{h}m": sum(run[h - 1] for run in profit) / N for h in HORIZONS}}
 
 
 def kc(x):
@@ -103,50 +88,59 @@ def proc(x):
     return f"{x * 100:.0f} %"
 
 
-def fan_svg(res, width=760, height=300, ymin=-40_000, ymax=120_000):
+def lines_svg(res, width=760, height=300):
+    """Average profit after costs, month 0 to 24, one line per option."""
+    allv = [v for r in res.values() for v in r["prumer_po_mesicich"]] + [-r["naklady"] for r in res.values()]
+    ymin, ymax = 20_000 * math.floor(min(allv) / 20_000), 20_000 * math.ceil(max(allv) / 20_000)
     xs = lambda m: 50 + (width - 60) * m / MONTHS  # noqa: E731
-    ys = lambda v: 20 + (height - 50) * (ymax - min(max(v, ymin), ymax)) / (ymax - ymin)  # noqa: E731
-    out = [f'<line x1="50" y1="{ys(0):.1f}" x2="{width - 10}" y2="{ys(0):.1f}" stroke="#202020"/>',
-           f'<line x1="{xs(12):.1f}" y1="20" x2="{xs(12):.1f}" y2="{height - 30}" stroke="#999" stroke-dasharray="4 4"/>',
-           f'<text x="{xs(12) + 4:.1f}" y="32" font-size="11">rok</text>']
-    for v in range(ymin, ymax + 1, 40_000):
+    ys = lambda v: 20 + (height - 50) * (ymax - v) / (ymax - ymin)  # noqa: E731
+    out = [f'<line x1="50" y1="{ys(0):.1f}" x2="{width - 10}" y2="{ys(0):.1f}" stroke="#202020"/>']
+    for m, lab in ((12, "rok"), (24, "dva roky")):
+        out.append(f'<line x1="{xs(m):.1f}" y1="20" x2="{xs(m):.1f}" y2="{height - 30}" stroke="#999" stroke-dasharray="4 4"/>'
+                   f'<text x="{xs(m) - 4:.1f}" y="{height - 36}" font-size="11" text-anchor="end">{lab}</text>')
+    for v in range(ymin, ymax + 1, 20_000):
         out.append(f'<text x="44" y="{ys(v) + 4:.1f}" font-size="11" text-anchor="end">{v // 1000}</text>')
     for m in (0, 6, 12, 18, 24):
         out.append(f'<text x="{xs(m):.1f}" y="{height - 10}" font-size="11" text-anchor="middle">{m}</text>')
     for name, r in res.items():
-        pts = [(0, -r["naklady"], -r["naklady"], -r["naklady"])] + [(m + 1, *b) for m, b in enumerate(r["band"])]
-        band = " ".join(f"{xs(m):.1f},{ys(hi):.1f}" for m, lo, md, hi in pts) + " " + " ".join(
-            f"{xs(m):.1f},{ys(lo):.1f}" for m, lo, md, hi in reversed(pts))
-        med = " ".join(f"{xs(m):.1f},{ys(md):.1f}" for m, lo, md, hi in pts)
-        out.append(f'<polygon points="{band}" fill="{COLORS[name]}" opacity=".14"/>'
-                   f'<polyline points="{med}" fill="none" stroke="{COLORS[name]}" stroke-width="3"/>')
-    return (f'<svg viewBox="0 0 {width} {height}" width="100%" role="img" aria-label="Kumulovaný přínos minus náklady">'
+        pts = [(0, -r["naklady"])] + [(m + 1, v) for m, v in enumerate(r["prumer_po_mesicich"])]
+        out.append(f'<polyline points="{" ".join(f"{xs(m):.1f},{ys(v):.1f}" for m, v in pts)}" fill="none" '
+                   f'stroke="{COLORS[name]}" stroke-width="3"/>'
+                   f'<text x="{xs(MONTHS) + 2:.1f}" y="{ys(pts[-1][1]) - 6:.1f}" font-size="12" text-anchor="end" '
+                   f'fill="{COLORS[name]}">{html.escape(OPTIONS[name])}</text>')
+    return (f'<svg viewBox="0 0 {width} {height}" width="100%" role="img" aria-label="Průměrný zisk po odečtení nákladů v čase">'
             f'{"".join(out)}</svg>')
 
 
 def main():
     runs = monthly_runs(car_yearly(N, SEED), SEED + 6)
-    res = {name: summarize(name, r) for name, r in runs.items()}
+    costs = {"kombinace": (AUTO["hodiny"] + PROJECTS["kalkulacka"]["hodiny"]) * RATE, "serie": PROJECTS["serie"]["hodiny"] * RATE}
+    res = {name: summarize(r, costs[name]) for name, r in runs.items()}
+    lead = {h: sum(b[h - 1] > a[h - 1] for a, b in zip(res["kombinace"]["profit"], res["serie"]["profit"])) / N for h in HORIZONS}
 
-    print("Ilustrační čísla, cleverpujcky.cz, 40 hodin práce")
+    print(f"Ilustrační čísla, cleverpujcky.cz, {CAPACITY} hodin práce")
     for name, r in res.items():
-        med = f"{r['navratnost_median']}. měsíc" if r["navratnost_median"] else "nevrátí se do 2 let"
-        print(f"{NAMES[name]}: {r['hodiny']} h, náklady {kc(r['naklady'])}, nevrátí se do roka v {proc(r['nevrati_do_roka'])} "
-              f"scénářů, návratnost nejspíš: {med}, očekávaný přínos {kc(r['ev_za_hodinu'])} na hodinu")
-    print(f"Do {CAPACITY} hodin se vejde auto + kalkulačka (25 + 15 h), nebo celá finanční gramotnost (40 h).")
+        when = f"nejspíš za {r['navratnost_kdyz_vrati']} měsíců" if r["navratnost_kdyz_vrati"] else ""
+        print(f"{OPTIONS[name]}: náklady {kc(r['naklady'])}, do roka se vrátí v {proc(r['vrati_do_roka'])} scénářů {when}; "
+              f"průměrný zisk po roce {kc(r['zisk_12m'])}, po dvou letech {kc(r['zisk_24m'])}")
+    print(f"Série vede po roce v {proc(lead[12])} scénářů, po dvou letech v {proc(lead[24])}.")
+    print("Rozhodnutí: záleží, kdy to potřebuješ zpátky. Do roka kalkulačka + auto, na dva roky série článků.")
 
     rows = "".join(
-        f"<tr><td style='color:{COLORS[n]}'><b>{html.escape(NAMES[n])}</b></td><td>{r['hodiny']} h</td>"
-        f"<td>{proc(r['nevrati_do_roka'])}</td><td>{r['navratnost_median'] or 'nevrátí se do 2 let'}</td>"
-        f"<td>{kc(r['ev_za_hodinu'])}</td></tr>" for n, r in res.items())
-    OUT.write_text(f"""<!doctype html><html lang="cs"><meta charset="utf-8"><title>Tři projekty: kdy se vrátí</title>
+        f"<tr><td style='color:{COLORS[n]}'><b>{html.escape(OPTIONS[n])}</b></td><td>{proc(r['vrati_do_roka'])}</td>"
+        f"<td>{kc(r['zisk_12m'])}</td><td>{kc(r['zisk_24m'])}</td></tr>" for n, r in res.items())
+    OUT.write_text(f"""<!doctype html><html lang="cs"><meta charset="utf-8"><title>40 hodin: rok, nebo dva roky?</title>
 <style>body{{font-family:system-ui,sans-serif;max-width:820px;margin:32px auto;padding:0 16px;color:#1a1a1a}}
 td,th{{padding:4px 10px;border-bottom:1px solid #eee;text-align:left}} .note{{color:#666;font-size:14px}}</style>
-<h1>Do čeho dát příštích {CAPACITY} hodin?</h1>
-<p class="note">Ilustrační čísla vymyšlená pro přednášku. Čára je medián, pásmo 80 % scénářů, osa v tisících Kč, měsíce 0 až 24.</p>
-{fan_svg(res)}
-<table><tr><th>Projekt</th><th>Hodiny</th><th>Nevrátí se do roka</th><th>Návratnost (medián, měsíc)</th><th>Očekávaně na hodinu</th></tr>{rows}</table>
-<p>Rozhodnutí: kalkulačka je jistá malá výhra, auto velká sázka. Do 40 hodin se vejdou obě. U auta nejdřív levně ověř, jestli se stránka dostane do top 10.</p>
+<h1>Kam dát {CAPACITY} hodin: kalkulačka + auto, nebo série článků?</h1>
+<p class="note">Ilustrační čísla vymyšlená pro přednášku. Čára je průměrný zisk po odečtení nákladů ze 10 000 scénářů,
+osa v tisících Kč, měsíce 0 až 24.</p>
+{lines_svg(res)}
+<table><tr><th>Možnost</th><th>Vrátí se do roka</th><th>Průměrný zisk po roce</th><th>Po dvou letech</th></tr>{rows}</table>
+<p>Do roka vede kalkulačka + auto, za dva roky se pořadí otočí. Série vede po roce v {proc(lead[12])} scénářů,
+po dvou letech v {proc(lead[24])}.</p>
+<p><b>Rozhodnutí:</b> záleží, kdy to potřebuješ zpátky. Do roka kalkulačka + auto, na dva roky série článků.
+Simulace nepočítá s tím, že série posílí ostatní stránky, ani s kanibalizací. To řeší krok 3, příkaz /proverit.</p>
 </html>""", encoding="utf-8")
     print(f"Výstup: {OUT}")
 

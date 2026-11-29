@@ -1,40 +1,46 @@
 # Příklad 3: Do čeho dát příštích 40 hodin?
 
-Ukázka 6 z přednášky. Metody [Doba návratnosti](../../metody/6-ekonomika/doba-navratnosti.md),
+Ukázka 6 z přednášky (slidy 28 až 30). Metody [Doba návratnosti](../../metody/6-ekonomika/doba-navratnosti.md),
 [Očekávaná hodnota](../../metody/2-rozhodovani/ocekavana-hodnota.md) a
-[Portfolio optimalizace](../../metody/5-optimalizace/portfolio.md), krok 2 kruhu (`/rozhodni`).
+[Monte Carlo simulace](../../metody/1-nejistota/monte-carlo.md), krok 2 kruhu (`/rozhodni`).
 
 **Všechna čísla jsou vymyšlená** pro přednášku, na příkladu webu cleverpujcky.cz.
 
 ## Rozhodovací otázka
 
-Máme 40 hodin. Kam je dát: do stránky „půjčka na auto“, do lepší kalkulačky, nebo do série článků
-z finanční gramotnosti?
+Máme 40 hodin. Dát je do lepší kalkulačky a stránky „půjčka na auto“ (15 + 25 hodin), nebo do celé série článků
+z finanční gramotnosti (40 hodin)?
 
 ## Vstupy
 
-| Projekt | Hodiny (× 800 Kč) | Šance, že zabere | Přínos po rozjezdu | Náběh |
+Šance, že projekt zabere, jsou z vlastní historie podobné práce.
+
+| Projekt | Hodiny (× 800 Kč) | Šance, že zabere | Přínos po rozjezdu | Rozjezd |
 |---|---|---|---|---|
-| Půjčka na auto | 25 h (20 000 Kč) | 40 % na top 10 | z [příkladu 1](../pujcka-na-auto/) | 2 až 8 měsíců |
-| Kalkulačka | 15 h (12 000 Kč) | 85 % | 1 500 až 4 000 Kč měsíčně | od 2. měsíce |
-| Finanční gramotnost | 40 h (32 000 Kč) | 50 % | 1 000 až 6 000 Kč měsíčně | 6 až 12 měsíců |
+| Kalkulačka | 15 h (12 000 Kč) | 75 % (3 ze 4 podobných úprav) | 1 500 až 4 000 Kč měsíčně | od 2. měsíce |
+| Půjčka na auto | 25 h (20 000 Kč) | 40 % na 1. stránku (2 z 5) | z [příkladu 1](../pujcka-na-auto/), typicky 6,3 tisíce měsíčně | 2 až 8 měsíců |
+| Série článků | 40 h (32 000 Kč) | 80 % (4 z 5 podobných sérií) | 7 000 až 17 000 Kč měsíčně | začne za 5 až 9 měsíců, plně o půl roku později |
+
+Série je deset článků, ne jedna stránka, proto je spolehlivější (stejný princip jako „plán“ v příkladu 1).
 
 ## Postup
 
-Stejná simulace jako v příkladu 1, jen pro tři projekty a po měsících na dva roky dopředu. U každého
-scénáře se sčítá přínos minus náklady a hledá se měsíc, kdy se projekt vrátí.
+Stejná simulace jako v příkladu 1, jen po měsících na dva roky dopředu a pro obě možnosti. V každém scénáři
+se sčítá přínos minus náklady. Pak se spočítá, jak často se možnost vrátí do roka a jaký je průměrný zisk
+po roce a po dvou letech.
 
 ## Výsledek
 
-| Projekt | Očekávaně na hodinu | Nevrátí se do roka | Návratnost (medián) |
+| Možnost | Vrátí se do roka | Průměrný zisk po roce | Po dvou letech |
 |---|---|---|---|
-| Půjčka na auto | 4 400 Kč | 60 % scénářů | ve víc než polovině scénářů ne do 2 let |
-| Kalkulačka | 2 700 Kč | 15 % scénářů | 6. měsíc |
-| Finanční gramotnost | 0 Kč | 89 % scénářů | ve víc než polovině scénářů ne do 2 let |
+| Kalkulačka + auto | 60 % scénářů, nejspíš za 7 měsíců | +18 tisíc Kč | +76 tisíc Kč |
+| Série článků | 33 % scénářů | −8 tisíc Kč | +106 tisíc Kč |
 
-**Rozhodnutí:** kalkulačka je jistá malá výhra, auto velká sázka s nejvyšším očekávaným přínosem. Do 40 hodin
-se vejdou obě. U auta nejdřív levně ověř, jestli se stránka dostane do top 10. Simulace nepočítá
-s kanibalizací jiných stránek, to řeší krok 3 (`/proverit`).
+Do roka vede kalkulačka + auto, za dva roky se pořadí otočí.
+
+**Rozhodnutí:** záleží, kdy to potřebuješ zpátky. Do roka kalkulačka + auto, na dva roky série článků.
+Simulace nepočítá s tím, že série posílí ostatní stránky (odkazy, autorita), ani s kanibalizací.
+To řeší krok 3 (`/proverit`).
 
 ## Jak to spustit
 
@@ -42,5 +48,5 @@ s kanibalizací jiných stránek, to řeší krok 3 (`/proverit`).
 python3 porovnani.py
 ```
 
-Stačí Python 3, žádné další knihovny. Vypíše výsledky a uloží `vysledek.html` s grafem návratnosti v čase.
+Stačí Python 3, žádné další knihovny. Vypíše výsledky a uloží `vysledek.html` s grafem průměrného zisku v čase.
 Vstupy změníš nahoře ve skriptu (`AUTO`, `PROJECTS`, `RATE`, `CAPACITY`).
