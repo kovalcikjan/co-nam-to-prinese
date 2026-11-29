@@ -8,6 +8,24 @@
 
 **Spojí rozpětí jednotlivých kroků do tisíců scénářů.** Počítač tisíckrát náhodně vybere hodnotu z každého rozpětí a pokaždé spočítá výsledek. Z tisíců výsledků vidíš, co je pravděpodobné a co jen možné.
 
+## Do hloubky
+
+**Jak to funguje uvnitř.** Výsledek zapíšeš jako vzorec z kroků, třeba přínos = šance na 1. stránku × hledanost × CTR × konverze × hodnota konverze. Každý nejistý krok dostane místo jednoho čísla rozdělení. Program pak 10 000krát vylosuje z každého rozdělení jednu hodnotu, dosadí je do vzorce a výsledek si uloží. Z 10 000 výsledků spočítá percentily (10., 50. a 90.), průměr a podíl scénářů pod hranicí, třeba pod náklady.
+
+**Jaké rozdělení zvolit.** Nejjednodušší je trojúhelníkové: nejméně, nejčastěji, nejvíc. Pro podíly (CTR, konverze) se hodí beta rozdělení, pro veličiny s dlouhým koncem nahoru (návštěvnost, tržby) lognormální. Krok, který buď vyjde, nebo ne (stránka na 1. stránce, schválení rozpočtu), se losuje jako hod mincí s pravděpodobností z referenční třídy.
+
+**Proč nestačí vynásobit nejčastější hodnoty.** Když je v modelu krok „vyjde, nebo nevyjde“, číslo z hlavy ho tiše počítá jako jistotu. A u nesouměrných rozpětí není součin nejčastějších hodnot ani průměrný, ani nejčastější výsledek. Hlavně ale jedno číslo neřekne, jak často se mýlíš.
+
+**Jak přesné to je.** Chyba odhadu podílu je zhruba odmocnina z p × (1 − p) / N. U 10 000 scénářů je to nejvýš kolem ±1 procentního bodu, ať má model tři vstupy, nebo třicet. Přesnost výsledku ale nikdy nepřekoná přesnost vstupů.
+
+**Předpoklady.** Kroky jsou na sobě nezávislé, dokud závislost nezadáš. Vzorec popisuje realitu dost dobře. Simulace nezná, co do ní nedáš (update Googlu, nový konkurent).
+
+**Varianty.** Simulace po měsících (rozjezd, doba návratnosti). Závislé vstupy losované společně (lepší pozice zvedne CTR i konverzi). Latin hypercube: chytřejší losování, které dá stejnou přesnost s menším počtem běhů.
+
+**Nástroje.** Python (`random`, `numpy`), Excel a Google Sheets (`NÁHČÍSLO()` / `RAND()` a tabulka dat), doplňky do Excelu jako @RISK nebo Crystal Ball.
+
+*Metodu rozvinuli ve 40. letech v Los Alamos Stanisław Ulam a John von Neumann. Název dostala podle kasina v Monaku: výsledek se hledá spoustou náhodných hodů.*
+
 ## Kdy použít
 
 - Když výsledek závisí na několika krocích za sebou a každý je nejistý (návštěvy, konverze, objednávka).
@@ -34,9 +52,42 @@
 
 ## Příklad z marketingu
 
-Stránka „půjčka na auto“: šance na 1. stránku Googlu × hledanost × CTR × proklik × schválení × provize. Z hlavy 80 tisíc ročně, jenže to tiše počítá s tím, že se stránka na 1. stránku dostane. Simulace ukázala, že se to stane jen ve 40 ze 100 scénářů a v 60 ze 100 se náklady 20 tisíc nevrátí.
+**Situace.** Na srovnávači půjček chceš novou stránku „půjčka na auto“. Stojí 25 hodin práce, tedy 20 000 Kč. Vyplatí se?
 
-*Čísla jsou vymyšlená pro ilustraci.*
+**Vstupy.**
+
+| Krok | Rozpětí | Odkud |
+|---|---|---|
+| Dostane se na 1. stránku Googlu? | 2 z 5 (40 %) | z 5 podobných stránek webu se tam dostaly 2 |
+| Hledanost tématu za měsíc | 4 000 až 10 000, nejčastěji 7 000 | Ahrefs, Marketing Miner |
+| CTR na 1. stránce | 4 až 12 %, nejčastěji 8 % | Search Console podobných stránek |
+| Kolik vyděláme na návštěvě | 4 až 28 Kč, nejčastěji 12 Kč | proklik × schválení × provize |
+
+**Výpočet.** Z hlavy: 560 lidí × 12 Kč × 12 měsíců = 80 000 Kč ročně. Simulace 10 000krát hodí kostkou, jestli stránka vyjde, vylosuje ostatní hodnoty a spočítá rok.
+
+**Výsledek.** Na 1. stránku se stránka dostane ve 40 ze 100 scénářů. V 60 ze 100 se nevrátí ani náklady, v 17 ze 100 vydělá víc než 80 000 Kč. Číslo z hlavy platí, jen když stránka vyjde.
+
+**Rozhodnutí.** Jedna stránka je sázka. Deset témat z jednoho klastru prodělá jen v 15 ze 100 scénářů, takže se vyplatí schvalovat obsahový plán, ne jednu stránku. (Stránky na jednom webu na sobě závisí, skutečné riziko je o něco vyšší.)
+
+**Stejně se dá počítat:**
+- PPC: nová kampaň (kolik kliků za rozpočet × konverze × marže).
+- E-shop: nová kategorie (najdou ji × kolik lidí přijde × kolik nakoupí a za kolik).
+- E-mail: nová série (kolik lidí otevře × klikne × koupí).
+
+*Čísla jsou vymyšlená pro ilustraci, celý výpočet je v [příkladu](../../priklady/pujcka-na-auto/).*
+
+## Otázky do rozhovoru
+
+Skill `/metoda` se ptá v tomhle pořadí, nejvýš na tři věci najednou:
+
+1. Co chceš odhadnout a za jaké období? (přínos stránky za rok, tržby kampaně za kvartál)
+2. Z jakých kroků se výsledek skládá? AI navrhne rozklad, ty ho opravíš.
+3. Je v tom krok, který buď vyjde, nebo ne? Jak často vyšel u podobných věcí? (referenční třída)
+4. Ke každému kroku: nejméně, nejčastěji, nejvíc. Odkud to číslo je (data, nástroj, zkušenost, odhad)?
+5. Závisí některé kroky na sobě? (lepší pozice zvedne i konverzi)
+6. Kolik to stojí a jakou hranici sleduješ? (náklady, cíl, minimum, které musí přinést)
+
+Pak AI shrne vstupy do tabulky, nechá tě je potvrdit a teprve potom počítá.
 
 ## Na co si dát pozor
 
