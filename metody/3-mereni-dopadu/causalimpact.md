@@ -6,6 +6,24 @@
 
 **Když kontrolní skupina chybí, model ji poskládá z jiných řad.** Model z dat, která tvoje změna neovlivnila, odhadne, jak by to vypadalo bez ní. Rozdíl proti skutečnosti je tvůj efekt.
 
+## Do hloubky
+
+**Jak to funguje uvnitř.** Model se na období před změnou naučí, jak tvoje řada souvisí se srovnávacími řadami, třeba návštěvy e-shopu s hledaností oboru a s návštěvami na jiném trhu. Po změně z vývoje srovnávacích řad předpovídá, kolik by bylo bez zásahu. Tomu se říká protifaktický odhad: svět, kde se změna nestala. Rozdíl mezi skutečností a touto předpovědí je efekt, den po dni i sečtený za celé období po změně.
+
+**Co je uvnitř modelu.** Bayesovský model časové řady, který v jednom spojí trend, sezónnost a váhy srovnávacích řad. Sám vybere, které srovnávací řady pomáhají, a výsledek dá jako rozpětí, ne jedno číslo.
+
+**Proč nestačí srovnání před a po.** Srovnání před a po připíše změně všechno, co se mezitím stalo. Srovnávací řady zachytí sezónu, růst trhu i update Googlu, pokud zasáhly i je, a model je odečte.
+
+**Jak číst výsledek.** Výstup má tři grafy: skutečnost proti předpovědi bez změny, rozdíl po dnech a rozdíl sečtený. Hlavní čísla jsou efekt celkem a v procentech, jeho 95% rozpětí a pravděpodobnost, že jde o skutečný efekt. Když rozpětí obsahuje nulu, data efekt od náhody neodliší.
+
+**Předpoklady.** Srovnávací řady změna neovlivnila. Vztah mezi nimi a tvou řadou z doby před změnou platí i po ní. Historie před změnou je dost dlouhá, aby model poznal sezónu (ideálně rok a víc). Ve stejné době nepřišlo nic, co zasáhlo jen tvou řadu. Model si to sám neohlídá, proto ho nejdřív vyzkoušej na datech před změnou: předpověď posledních týdnů musí sedět.
+
+**Varianty.** Syntetická kontrola: srovnání poskládané z vážené směsi jiných regionů nebo webů. Předpovědní model naučený jen na datech před změnou, bez srovnávacích řad (slabší, nevidí, co se mezitím stalo na trhu). Difference-in-differences, když máš jasnou kontrolní skupinu.
+
+**Nástroje.** Knihovna CausalImpact od Googlu pro jazyk R, pro Python existují přepisy (třeba `tfcausalimpact`). Tvoji řadu dá Search Console nebo GA4, srovnávací řady Google Trends, jiný trh nebo sekce webu, na kterou změna nesáhla.
+
+*Knihovnu zveřejnil Google v roce 2014 (Kay Brodersen a kolegové), původně k měření dopadu reklamních kampaní.*
+
 ## Kdy použít
 
 - Když jsi změnil celý web nebo celou kampaň a kontrolní skupina není.
@@ -30,9 +48,43 @@
 
 ## Příklad z marketingu
 
-Změnil jsi strukturu celého e-shopu. Srovnávací řadou je hledanost oboru a návštěvnost podobného webu bez změny. Model ukáže, kolik návštěv navíc nová struktura přinesla.
+**Situace.** E-shop 1. září přestavěl strukturu kategorií na české verzi webu. Změna zasáhla všechny stránky, kontrolní skupina tedy není. Slovenská verze stejného e-shopu zůstala beze změny. Kolik návštěv přestavba přinesla?
+
+**Vstupy.**
+
+| Krok | Hodnota | Odkud |
+|---|---|---|
+| Návštěvy české verze z Googlu po týdnech | rok před změnou a 12 týdnů po ní | Search Console |
+| Srovnávací řada 1: návštěvy slovenské verze z Googlu | stejné období, změna se jí netýká | Search Console |
+| Srovnávací řada 2: hledanost oboru v Česku | stejné období | Google Trends |
+| Test modelu na datech před změnou | posledních 8 týdnů před změnou předpověděl s odchylkou do 3 % | model |
+| Návštěvy české verze za 12 týdnů před změnou a po ní | 90 000 a 108 000 (+20 %) | Search Console |
+
+**Výpočet.** Model se na roce před změnou naučí, jak české návštěvy souvisí se slovenskými a s hledaností oboru. Pro 12 týdnů po změně z nich předpoví, kolik by česká verze měla bez přestavby: 96 000 návštěv (95% rozpětí 89 000 až 103 000). Efekt = skutečnost − předpověď = 108 000 − 96 000 = 12 000 návštěv.
+
+**Výsledek.** Přestavba přinesla zhruba 12 000 návštěv navíc za 12 týdnů, tedy +12,5 % proti tomu, co by bylo bez ní (rozpětí 5 000 až 19 000, tedy +5 až +20 %). Rozpětí neobsahuje nulu, efekt je nejspíš skutečný. Srovnání před a po by ukázalo +20 % a přestavbě by připsalo i růst trhu, který zvedl i slovenskou verzi.
+
+**Rozhodnutí.** Strukturu nechat a nasadit ji i na slovenské verzi. Česká verze se přestavbou sama změnila, jako srovnání se proto nehodí. Srovnávací řady vybrat předem (třeba hledanost oboru na Slovensku) a ověřit je na datech před změnou.
+
+**Stejně se dá počítat:**
+- PPC: vypnutí reklamy na značku v celé zemi (srovnávací řady: hledanost značky v Google Trends, jiný trh).
+- E-mail: nový uvítací e-mail pro všechny nové odběratele (srovnávací řada: objednávky lidí, kteří e-maily neodebírají).
+- Sociální sítě: velká kampaň na Instagramu jen v Česku (srovnávací řada: návštěvy ze Slovenska).
 
 *Čísla jsou vymyšlená pro ilustraci.*
+
+## Otázky do rozhovoru
+
+Skill `/metoda` se ptá v tomhle pořadí, nejvýš na tři věci najednou:
+
+1. Co jsi změnil, kdy přesně a na co to mohlo mít vliv? (struktura kategorií 1. září, návštěvy z Googlu)
+2. Jakou řadu chceš vyhodnotit a jak dlouhá je historie před změnou? (týdenní návštěvy, aspoň rok)
+3. Které řady změna určitě neovlivnila, ale normálně se hýbou podobně? (jiný trh, hledanost oboru v Google Trends)
+4. Stalo se ve stejné době ještě něco, co zasáhlo jen tvou řadu? (kampaň, sleva, update Googlu, výpadek měření)
+5. Jak dlouhé období po změně chceš vyhodnotit? (12 týdnů; změny ve vyhledávání se usazují pomalu)
+6. Chceš výsledek v korunách? Kolik má jedna návštěva nebo konverze hodnotu?
+
+Pak AI shrne vstupy do tabulky, nechá tě je potvrdit, model nejdřív vyzkouší na datech před změnou a teprve potom počítá.
 
 ## Na co si dát pozor
 
