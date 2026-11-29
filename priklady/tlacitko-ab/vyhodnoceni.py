@@ -70,6 +70,7 @@ def main():
     print(f"Když je B lepší ({proc(p_better)}): vyděláme v průměru {kc(win)} měsíčně")
     print(f"Když je lepší A ({proc(1 - p_better)}): proděláme v průměru {kc(loss)} měsíčně")
     print(f"Očekávaná ztráta přes všechny případy: {kc(risk)} měsíčně")
+    print("Rozhodnutí: nasadit B. Rozhoduje cena omylu: změna je levná a vratná.")
 
     p_txt = f"{p_value:.2f}".replace(".", ",")  # computed outside the template, older Pythons need that
     OUT.write_text(f"""<!doctype html><html lang="cs"><meta charset="utf-8"><title>Tlačítko A/B: vyhodnocení</title>
@@ -80,11 +81,15 @@ def main():
 <p>A (dnes): {html.escape(proc(A[1] / A[0], 1))} · B (nové): {html.escape(proc(B[1] / B[0], 1))}<br>
 Klasicky: p = {p_txt}, „rozdíl není průkazný“.</p>
 <p class="big">B je lepší s pravděpodobností {proc(p_better)}</p>
+<p class="note">Skutečnou šanci tlačítka na klik z testu přesně neznáme. Program si {DRAWS:,}krát představí možné skutečné
+šance A a B, které by klidně mohly dát výsledek testu (věrohodnější častěji), a spočítá, jak často je B vyšší.
+Je to stejná informace jako klasický test, jen řečená tak, že se podle ní dá rozhodnout.</p>
 <p>Přínos B za měsíc: 80 % mezi {kc(g10)} a {kc(g90)}, průměr {kc(gmean)}.<br>
 Když je B lepší ({proc(p_better)}): vyděláme v průměru {kc(win)} měsíčně.<br>
 Když je lepší A ({proc(1 - p_better)}): proděláme v průměru {kc(loss)} měsíčně.<br>
 Očekávaná ztráta přes všechny případy: {kc(risk)} měsíčně.</p>
-<p>Rozhodnutí: nasadit B. Riziko je malé proti očekávanému přínosu.</p>
+<p><b>Rozhodnutí:</b> nasadit B. Ne proto, že je to dokázané, ale protože omyl je levný: tlačítko se dá vrátit za pět minut.
+U drahé nevratné změny (redesign celého webu) by {proc(p_better)} nestačilo. Rozhoduje cena omylu, ne průkaznost.</p>
 </html>""".replace(f"{DRAWS:,}", f"{DRAWS:,}".replace(",", " ")), encoding="utf-8")
     print(f"Výstup: {OUT}")
 

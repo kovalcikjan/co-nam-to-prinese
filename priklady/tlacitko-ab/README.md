@@ -1,6 +1,6 @@
 # Příklad 2: Vyplatí se nové tlačítko?
 
-Ukázka 3 z přednášky. Metoda [Experimenty a Bayesovské testování](../../metody/3-mereni-dopadu/bayesovske-testovani.md),
+Ukázka 3 z přednášky (slidy 19 až 21). Metoda [Experimenty a Bayesovské testování](../../metody/3-mereni-dopadu/bayesovske-testovani.md),
 krok 4 kruhu (`/zmer`).
 
 **Všechna čísla jsou vymyšlená** pro přednášku, na příkladu webu cleverpujcky.cz.
@@ -22,8 +22,9 @@ Srovnávač má 3 000 návštěv měsíčně, proklik má hodnotu 54 Kč (schvá
 ## Postup
 
 1. Klasické vyhodnocení (test dvou podílů) pro srovnání.
-2. Bayesovské vyhodnocení: z počtů prokliků se spočítá rozdělení skutečné míry prokliku obou variant
-   (Beta rozdělení) a z 20 000 vzorků pravděpodobnost, že je B lepší.
+2. Bayesovské vyhodnocení: skutečnou míru prokliku obou variant z testu přesně neznáme. Program si 20 000krát
+   představí možné skutečné míry A a B, které by klidně mohly dát výsledek testu (věrohodnější častěji,
+   matematicky Beta rozdělení), a spočítá, jak často je B vyšší. Výsledek vyjde pokaždé skoro stejně.
 3. Rozdíl se převede na Kč za měsíc: kolik vyděláme, když je B lepší, a kolik proděláme, když je lepší A.
 
 ## Výsledek
@@ -37,7 +38,12 @@ Srovnávač má 3 000 návštěv měsíčně, proklik má hodnotu 54 Kč (schvá
 | Když je lepší A (6 %) | proděláme v průměru asi 690 Kč měsíčně |
 | Očekávaná ztráta přes všechny případy | 40 Kč měsíčně (690 Kč × 6 %, proto tak málo) |
 
-**Rozhodnutí:** nasadit B. Riziko je malé proti očekávanému přínosu.
+Klasický test i bayesovské vyhodnocení vidí stejná data: p = 0,12 a 94 % jsou tatáž informace, jen jinak řečená.
+Rozdíl je v otázce. Klasický test se ptá „je to dokázané?“, tady se ptáme „co nás stojí, když se spleteme?“.
+
+**Rozhodnutí:** nasadit B. Ne proto, že je to dokázané, ale protože omyl je levný: tlačítko se dá vrátit
+za pět minut. U drahé nevratné změny (redesign celého webu) by 94 % nestačilo. O nasazení rozhoduje cena omylu,
+ne průkaznost.
 
 ## Jak to spustit
 
