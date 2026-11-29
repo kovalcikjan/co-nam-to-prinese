@@ -31,7 +31,7 @@
 
 ## Příklad z marketingu
 
-Kalkulačka se nejspíš vrátí za šest měsíců a do roka se nevrátí jen v 15 % scénářů. Stránka „půjčka na auto“ má vyšší očekávaný přínos, ale v 60 % scénářů se do roka nevrátí.
+Kalkulačka se stránkou „půjčka na auto“ se do roka vrátí v 60 ze 100 scénářů, nejspíš za 7 měsíců. Série článků jen ve 33 ze 100, protože začne vydělávat až za 5 až 9 měsíců. Za dva roky ale vydělá víc. Doba návratnosti proto sama nestačí: řekne, kdy se to vrátí, ne kolik to celkem přinese.
 
 *Čísla jsou vymyšlená pro ilustraci.*
 

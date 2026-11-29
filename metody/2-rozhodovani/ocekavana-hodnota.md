@@ -31,7 +31,7 @@
 
 ## Příklad z marketingu
 
-Ze tří projektů na webu vychází nejvýš stránka „půjčka na auto“ (kolem 4 400 Kč na hodinu práce), kalkulačka kolem 2 700 Kč na hodinu a série článků se v těchto číslech nevyplatí.
+Kalkulačka se stránkou „půjčka na auto“ vydělají po roce v průměru 18 tisíc po odečtení nákladů, série článků zatím −8 tisíc. Po dvou letech je to 76 proti 106 tisícům. Průměr počítá i se scénáři, kdy projekt nevyjde, a ukáže, že pořadí záleží na tom, za jak dlouho se díváš.
 
 *Čísla jsou vymyšlená pro ilustraci.*
 

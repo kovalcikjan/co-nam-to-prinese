@@ -30,7 +30,7 @@
 
 ## Příklad z marketingu
 
-U stránky „půjčka na auto“ nejvíc rozhoduje, jestli se dostane do top 10: očekávaná hodnota se pohne mezi 6 a 147 tisíci ročně. Ostatní předpoklady hýbou výsledkem jen o desítky tisíc. Nejdřív se tedy ověřuje pozice.
+U stránky „půjčka na auto“ nejvíc rozhoduje, jestli se dostane na 1. stránku Googlu: mimo ni přinese 3 tisíce ročně, na ní 80 tisíc. Když se tam dostane, ostatní předpoklady (hledanost, CTR, provize) výsledek posunou jen mezi 58 a 102 tisíci. Rozhoduje tedy jedna otázka, a proto se vyplatí schvalovat spíš sérii témat než jednu stránku.
 
 *Čísla jsou vymyšlená pro ilustraci.*
 

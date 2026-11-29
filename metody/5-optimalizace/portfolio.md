@@ -31,7 +31,7 @@
 
 ## Příklad z marketingu
 
-Kalkulačka je jistá malá výhra, stránka „půjčka na auto“ velká sázka. Spolu se vejdou do 40 hodin a kalkulačka vydělává i v době, kdy auto ještě nic nepřináší nebo nevyjde.
+Kalkulačka je skoro jistá menší výhra (vyjde ve 3 ze 4 případů), stránka „půjčka na auto“ sázka (vyjde ve 2 z 5). Spolu se vejdou do 40 hodin a kalkulačka vydělává i v době, kdy auto ještě nic nepřináší nebo nevyjde. Do roka se taková kombinace vrátí v 60 ze 100 scénářů.
 
 *Čísla jsou vymyšlená pro ilustraci.*
 

@@ -34,7 +34,7 @@
 
 ## Příklad z marketingu
 
-Stránka „půjčka na auto“: hledanost × šance na top 10 × CTR × proklik × schválení × provize. Z hlavy 80 tisíc ročně. Simulace ukázala, že polovina scénářů skončí pod 10 tisíci a v 59 % scénářů se náklady do roka nevrátí.
+Stránka „půjčka na auto“: šance na 1. stránku Googlu × hledanost × CTR × proklik × schválení × provize. Z hlavy 80 tisíc ročně, jenže to tiše počítá s tím, že se stránka na 1. stránku dostane. Simulace ukázala, že se to stane jen ve 40 ze 100 scénářů a v 60 ze 100 se náklady 20 tisíc nevrátí.
 
 *Čísla jsou vymyšlená pro ilustraci.*
 

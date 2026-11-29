@@ -26,7 +26,7 @@ doba návratnosti (`metody/6-ekonomika/doba-navratnosti.md`). Vzor výpočtu: `p
 
 ## Odpověď uživateli
 
-- Doporučení jednou větou (třeba „Do 40 hodin: kalkulačka a stránka o autě, u stránky nejdřív levně ověř top 10.“).
+- Doporučení jednou větou (třeba „Do roka kalkulačka a stránka o autě, na dva roky série článků.“).
 - Krátká tabulka: možnost, přínos na hodinu, šance, že se do roka nevrátí, návratnost.
 - Kde je HTML.
 - Další krok: **`/proverit`** (co nám mohlo uniknout, než se do toho pustíme).

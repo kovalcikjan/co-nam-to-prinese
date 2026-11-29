@@ -32,7 +32,7 @@
 
 ## Příklad z marketingu
 
-Tlačítko A mělo 12,0 % prokliků, B 13,5 %. Klasicky p = 0,12, tedy „není průkazné“. Bayesovsky je B lepší s pravděpodobností 94 % Když je B lepší, vyděláme v průměru asi 2 630 Kč měsíčně, když je lepší A, proděláme asi 690 Kč. Rozhodnutí je jasné.
+Tlačítko A mělo 12,0 % prokliků, B 13,5 %. Klasicky p = 0,12, tedy „není průkazné“. Bayesovsky je B lepší s pravděpodobností 94 %. Je to stejná informace, jen řečená tak, že se podle ní dá rozhodnout. Když je B lepší, vyděláme v průměru asi 2 630 Kč měsíčně, když je lepší A, proděláme asi 690 Kč. Tlačítko se dá vrátit za pět minut, omyl je levný, proto nasadit B. U drahé nevratné změny by 94 % nestačilo.
 
 *Čísla jsou vymyšlená pro ilustraci.*
 

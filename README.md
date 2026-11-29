@@ -133,7 +133,7 @@ nenahrává, tvoje práce zůstane u tebe.
 |---|---|---|
 | [Půjčka na auto](priklady/pujcka-na-auto/) | Kolik přinese nová stránka za rok? | Monte Carlo, analýza citlivosti |
 | [Tlačítko A/B](priklady/tlacitko-ab/) | Vyplatí se nové tlačítko? | bayesovské testování |
-| [Tři projekty](priklady/tri-projekty/) | Do čeho dát příštích 40 hodin? | doba návratnosti, očekávaná hodnota, portfolio |
+| [Tři projekty](priklady/tri-projekty/) | Do čeho dát příštích 40 hodin: rok, nebo dva roky? | doba návratnosti, očekávaná hodnota, Monte Carlo |
 
 Každý příklad má popis a skript, který spustíš příkazem `python3 <skript>.py`. **Všechna čísla v příkladech
 jsou vymyšlená** pro přednášku, na příkladu webu cleverpujcky.cz.
