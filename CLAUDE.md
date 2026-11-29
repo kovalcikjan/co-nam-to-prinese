@@ -45,8 +45,9 @@ najít, co uniklo, a po čase výsledek změřit. Uživatel obvykle není progra
 
 ## Kde co je
 
-- `metody/`: 40 metod v 7 oblastech, jeden soubor na metodu (co to je, kdy použít, co potřebuješ, postup, příklad,
-  na co si dát pozor, prompt). Při práci s metodou si její soubor vždy přečti.
+- `metody/`: 40 metod v 7 oblastech, jeden soubor na metodu (jednou větou, do hloubky, kdy použít a kdy ne,
+  co potřebuješ, postup, rozepsaný příklad z marketingu, otázky do rozhovoru, na co si dát pozor, prompt).
+  Při práci s metodou si její soubor vždy přečti. Otázky do rozhovoru jsou pořadí, ve kterém se uživatele ptáš.
 - `.claude/skills/`: příkazy `/start`, `/metody`, `/metoda`, `/odhadni`, `/rozhodni`, `/proverit`, `/zmer`.
 - `sablony/`: šablona odhadu s rozpětím a kalibrační deník.
 - `priklady/`: tři ukázky z přednášky s vymyšlenými čísly.

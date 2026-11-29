@@ -4,8 +4,9 @@
 a lepší výsledky díky AI* (Honza Kovalčík, AI Bootcamp, 21. 11. 2026).
 
 Když se někdo zeptá „a co nám to přinese?“, neodpovídej číslem z hlavy. Odpověz rozpětím a nech si ho spočítat AI.
-Tady najdeš 40 metod ze 7 oblastí, ke každé vysvětlení pro nestatistiky a hotový prompt, a vedené kroky,
-které tě provedou od odhadu po vyhodnocení.
+Tady najdeš 40 metod ze 7 oblastí. Ke každé vysvětlení jednoduše i do hloubky, rozepsaný příklad z marketingu
+a hotový prompt. Skill `/metoda` tě kteroukoli z nich provede v rozhovoru na tvém vlastním případu a vedené kroky
+tě dovedou od odhadu po vyhodnocení.
 
 ## Prezentace
 
@@ -45,7 +46,7 @@ ty, odhady jako rozpětí, počítá se kódem.
 | `/proverit` | 3 Hledej, co ti uniklo | co nejvíc hýbe výsledkem, vedlejší efekty, proč by to mohlo selhat | analýza citlivosti, kauzální grafy, pre-mortem |
 | `/zmer` | 4 Změř a zpřesni | vyhodnotí výsledek, porovná s odhadem, zpřesní příští odhad | bayesovské testování, bayesovská statistika |
 | `/metody` | | přehled metod, doporučí tu správnou k tvé otázce | všechny |
-| `/metoda <název>` | | jedna metoda do hloubky na tvém případu, třeba `/metoda monte-carlo` | jedna |
+| `/metoda <název>` | | provede tě jednou metodou v rozhovoru na tvém případu, jednoduše, nebo do hloubky, třeba `/metoda monte-carlo` | jedna |
 
 Každý krok zapisuje do `projekty/<nazev>/zapis.md` a další krok na zápis navazuje. Složka `projekty/` se do gitu
 nenahrává, tvoje práce zůstane u tebe.
